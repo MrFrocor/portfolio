@@ -145,7 +145,7 @@ const CONFIG = {
   ],
 
   privacy: [
-    "Через форму ми отримуємо лише те, що ви вписали: ім'я, телефон, вашу справу та вибраний пакет.",
+    "Через форму ми отримуємо лише те, що ви вписали: ім'я, телефон, вашу справу та вибраний пакет. Якщо ви прийшли за адресою з нашого відео, додаємо його номер.",
     "Дані потрібні, щоб передзвонити вам. Ми не продаємо їх і не надсилаємо рекламних розсилок.",
     "Заявка зберігається на нашому сервері й приходить нам у Telegram.",
     "Відвідування рахуємо без імен і адрес. Також працює сервіс аналітики Plerdy: він показує нам, які сторінки відкривають, куди натискають і як гортають. Для цього він зберігає у вашому браузері випадковий номер. Те, що ви пишете у форму, він приховує.",
@@ -542,6 +542,9 @@ const hit=(e,x='')=>{if(!C.stat||navigator.webdriver&&!window.__stat||!window.__
   try{let v;try{v=sessionStorage.v||(sessionStorage.v=crypto.randomUUID().slice(0,18))}catch{v='x'+Math.random().toString(36).slice(2,14)}
     let r='';try{const h=new URL(document.referrer).hostname;if(h!==location.hostname)r=h}catch{}
     navigator.sendBeacon(C.stat,JSON.stringify({v,e,p:location.pathname,x,r,u:(new URLSearchParams(location.search).get('utm_source')||'').slice(0,40),w:phone.matches?'m':'d'}))}catch{}};
+/* з якого відео прийшла людина: мітка tt-v12 з короткої адреси живе, доки відкрита вкладка, і потрапляє в заявку */
+const vid=(()=>{let u=/^tt-v(\d{1,3})$/.exec(new URLSearchParams(location.search).get('utm_source')||'')?.[1];try{if(u)sessionStorage.tv=u;else u=sessionStorage.tv}catch{}return u||''})();
+if(vid)new MutationObserver(()=>{if(!$('done').hidden)navigator.sendBeacon('/v'+vid+'/z')}).observe($('done'),{attributes:true,attributeFilter:['hidden']});
 hit('view');$('form').addEventListener('input',()=>hit('form',$('f-service').value),{once:true});
 const exam=s=>{for(const [n,L] of C.cats?C.cats.flatMap(c=>c.items):[[C.service,C.variants]])for(const v of L)if(v[0]===s)return n+': '+v[1];return s};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||a.getAttribute('role')==='button')return;const h=a.getAttribute('href');
@@ -609,7 +612,7 @@ $('o-g').onclick=()=>{const x=X[oi];toForm('Інше',`Обмін із 1С: ${x[
 /* назва компанії на прикладі сайту */
 const wn=$('w-n'),fs=$('f-service');wn.placeholder=C.previewHint;
 const look=()=>{const h=N.find(n=>n.name===fs.value),g=K.flatMap(c=>c.items).find(x=>x[0]===fs.value),n=h||(g?{name:g[0],big:g[1][0][0]}:N[0]);$('w-b').textContent=/Стомат|Салон|Косм|Вет|Авто|Мовні|Фото|Юрист|Оренда/.test(n.name)?'Записатися':'Порахувати ціну';at($('w-i'),pic(F(n.big),'','(max-width:760px) 92vw, 44vw'))};look();fs.addEventListener('change',look);
-const named=()=>text($('w-t'),wn.value.trim()||C.previewEmpty);named();wn.addEventListener('input',named);C.extra=()=>wn.value.trim()&&'Компанія: '+wn.value.trim();
+const named=()=>text($('w-t'),wn.value.trim()||C.previewEmpty);named();wn.addEventListener('input',named);C.extra=()=>[wn.value.trim()&&'Компанія: '+wn.value.trim(),vid&&'З відео v'+vid].filter(Boolean).join('. ');
 appear([['h2:not(#p-t)','words'],['#p-t','rise'],['.flow .dev','rise'],['#fl li','rise',4],['.pc','rise',3],['.ob','rise'],['#steps li','rise',3],['.fa>*','rise'],['.fm','rise'],['.wb','rise']]);
 }
 </script>
